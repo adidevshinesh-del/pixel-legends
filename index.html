@@ -1,0 +1,760 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#100912">
+<title>PIXEL LEGENDS — Rise of Heroes</title>
+<style>
+:root{--bg:#100912;--panel:#1b101b;--panel2:#261323;--red:#a51e35;--red2:#e34254;--gold:#e9bd68;--muted:#a995a4;--line:#563044;--cream:#f6e9dc}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--cream);font-family:system-ui,sans-serif;min-height:100%;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% -15%,#49202e 0,#1b101d 40%,#0d0810 100%);padding-bottom:78px}
+button{font:inherit;color:inherit;border:1px solid #744052;background:linear-gradient(#45202e,#24131e);border-radius:9px;padding:10px 13px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 #10080f}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.38;filter:grayscale(1)}
+.primary{background:linear-gradient(#d04455,#8e1d35);border-color:#f0787e;color:white}
+.gold{background:linear-gradient(#e7c77b,#9a6b2b);border-color:#ffe0a0;color:#21130c}
+.ghost{background:#211421}
+.small{padding:7px 10px;font-size:12px}
+.top{position:sticky;top:0;z-index:10;background:#100912ef;border-bottom:1px solid #51283a;padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:1000;letter-spacing:2px;color:#f4d6c8;font-size:17px}
+.brand span{color:#e54b60}
+.resources{display:flex;gap:7px;font-size:12px;font-weight:900}
+.resource{background:#261725;border:1px solid #593447;padding:6px 8px;border-radius:8px}
+.wrap{max-width:760px;margin:auto;padding:14px}
+.screen{display:none}
+.screen.active{display:block}
+.hero-banner{border:1px solid #704052;border-radius:14px;overflow:hidden;background:linear-gradient(115deg,#321522,#170f1c 60%,#451925);padding:20px 17px;min-height:158px;box-shadow:0 12px 30px #0008}
+.eyebrow{color:#e8b86d;font-size:10px;font-weight:900;letter-spacing:2px}
+.hero-banner h1{font-family:Georgia,serif;font-size:28px;line-height:1.05;margin:8px 0;color:#ffe9d5}
+.hero-banner p{color:#c9aeb8;font-size:12px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.section-title h2{font-family:Georgia,serif;font-size:18px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{background:linear-gradient(145deg,#2b1929,#17101b);border:1px solid #513044;border-radius:12px;padding:13px;min-height:95px}
+.tile strong{display:block;font-family:Georgia,serif;font-size:16px;margin:7px 0 3px}
+.tile small{color:#bca6b2;font-size:11px}
+.tile-icon{font-size:24px}
+.daily{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#211622;border:1px solid #674052;border-radius:11px;padding:12px}
+.daily span{display:block;color:#bca6b2;font-size:11px}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:#120c15f5;border-top:1px solid #603448;padding:7px 5px max(7px,env(safe-area-inset-bottom))}
+.nav button{border:0;background:transparent;box-shadow:none;padding:5px 2px;color:#9d8494;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav button b{font-size:19px}
+.nav button.active{color:#ffb4a9}
+.hero-card{background:linear-gradient(155deg,#302033,#17101b);border:1px solid #56354a;border-radius:12px;overflow:hidden}
+.portrait{height:112px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 65%,#77334a,#251626 70%)}
+.portrait canvas{width:100%;height:100%;image-rendering:pixelated}
+.hero-info{padding:9px}
+.hero-info strong{font-family:Georgia,serif;font-size:13px;display:block}
+.hero-info small{color:#b99eae;font-size:10px}
+.rarity{font-size:9px;font-weight:1000;letter-spacing:1px;text-transform:uppercase}
+.common{color:#b7b7bd}.rare{color:#69b9ff}.epic{color:#c38bff}.legendary{color:#f3c76c}.mythic{color:#ff6377}
+.locked{filter:grayscale(.8);opacity:.75}
+.detail{background:#211521;border:1px solid #644052;border-radius:14px;padding:14px;margin-top:12px}
+.detail-head{display:flex;gap:14px;align-items:center}
+.detail-head .portrait{width:118px;height:140px;border-radius:9px;flex:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.stat{background:#130e16;border:1px solid #40283a;border-radius:8px;text-align:center;padding:8px}
+.stat b{display:block;color:#f0c779;font-size:16px}
+.stat small{color:#b99eae;font-size:10px}
+.tag{display:inline-block;border:1px solid currentColor;border-radius:4px;padding:2px 5px;font-size:9px;margin-top:5px}
+.battlebox{background:linear-gradient(#211321,#110d16);border:1px solid #61354a;border-radius:14px;overflow:hidden}
+.battle-head{padding:12px;display:flex;justify-content:space-between;align-items:center;background:#281724}
+.arena{height:390px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#633044 0,#321b2d 43%,#1a1020 100%)}
+.arena:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#d27b7855;box-shadow:0 0 25px #e64a5b44}
+.arena:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 49px,#ffffff08 50px),linear-gradient(180deg,#100a1644,#100a1600 45%,#09070d88);pointer-events:none}
+.combatants{position:absolute;inset:9px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.battle-side{display:flex;justify-content:space-around;align-items:center;gap:5px;min-height:0;position:relative;z-index:1}
+.enemy-side{height:48%;align-items:flex-start}
+.ally-side{height:48%;align-items:flex-end}
+.fighter{width:31%;max-width:130px;text-align:center;position:relative;padding:3px 2px;border-radius:9px;transition:transform .18s,opacity .18s}
+.fighter canvas{width:100%;height:105px;image-rendering:pixelated;filter:drop-shadow(0 5px 4px #0009)}
+.fighter.enemy canvas{height:108px}
+.fighter .name{font-size:10px;font-weight:900;text-shadow:0 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fighter .hp{height:7px;background:#160b12;border:1px solid #8c5260;border-radius:8px;margin:3px auto;width:92%;overflow:hidden}
+.hp i{display:block;height:100%;background:linear-gradient(90deg,#8f2038,#e95d69)}
+.fighter.enemy .hp i{background:linear-gradient(90deg,#93602e,#efc16b)}
+.target{outline:2px solid #ffcf74;outline-offset:1px;background:#ffcf7418;transform:translateY(-3px)}
+.fighter.dead{opacity:.25;filter:grayscale(1)}
+.intent{font-size:9px;color:#ffd48a;background:#21121b;border:1px solid #7d4a4a;border-radius:5px;padding:2px 4px;margin:3px auto;display:inline-block}
+.battle-log{padding:10px 12px;min-height:45px;color:#f0d3df;font-size:12px;border-top:1px solid #513044;background:#1a111c}
+.battle-actions{padding:10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#160f19}
+.card-hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px;background:#130d16;border-top:1px solid #513044}
+.battle-card{min-height:106px;padding:8px 5px;border-radius:9px;border:1px solid #775064;background:linear-gradient(160deg,#392034,#1b1220);text-align:center;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:4px}
+.battle-card .card-icon{font-size:23px}
+.battle-card b{font-size:10px;line-height:1.1}
+.battle-card small{font-size:9px;color:#c7aebd}
+.battle-card .cost{font-size:10px;color:#f3ce7a;font-weight:1000}
+.battle-card.skill-card{border-color:#b78bd7;background:linear-gradient(160deg,#432b54,#201527)}
+.battle-card.guard-card{border-color:#6b9ba8}
+.battle-card:disabled{opacity:.3;filter:grayscale(1)}
+.battle-status{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:#241624;border-top:1px solid #513044;font-size:11px}
+.energy-pips{display:flex;gap:4px}
+.energy-pips i{width:13px;height:13px;border-radius:50%;background:#392b3d;border:1px solid #82618a}
+.energy-pips i.full{background:#e4b65f;box-shadow:0 0 7px #e4b65f88}
+.fighter.hit{animation:hit .28s ease}
+.fighter.attack{animation:lunge .35s ease}
+@keyframes hit{0%{filter:brightness(1)}35%{filter:brightness(3) sepia(1)}100%{filter:brightness(1)}}
+@keyframes lunge{50%{transform:translateY(-10px) scale(1.08)}}
+
+/* V7 BATTLE-ONLY UPGRADE */
+.arena{background:radial-gradient(ellipse at 50% 42%,#713047 0,#321a2b 45%,#100b16 100%)}
+.arena:before{top:68%;height:3px;background:#d27b7866;box-shadow:0 0 28px #f044604d}
+.arena:after{background:repeating-linear-gradient(90deg,transparent 0 49px,#ffffff09 50px),linear-gradient(180deg,#100a1644,#100a1600 45%,#09070dcc)}
+.battle-head{background:linear-gradient(100deg,#351625,#201321)}
+.battle-head .wave-meta{display:block;color:#ffbd82;font-size:10px;font-weight:900;letter-spacing:1.2px;margin-top:3px}
+.arena-boss-glow{background:radial-gradient(ellipse at 50% 25%,#a21d3c66,transparent 65%)}
+.arena-warning{position:absolute;z-index:5;inset:0;display:none;align-items:center;justify-content:center;text-align:center;background:#08040bdc;backdrop-filter:blur(2px)}
+.arena-warning.show{display:flex;animation:warningIn .35s ease}
+.warning-panel{padding:18px 22px;border-top:2px solid #ff526d;border-bottom:2px solid #ff526d;background:linear-gradient(90deg,transparent,#5a1028dd,transparent);width:100%;text-shadow:0 0 18px #ff244d}
+.warning-panel strong{display:block;color:#ff526d;font-size:clamp(22px,6vw,34px);letter-spacing:2px;animation:warningPulse .65s infinite alternate}
+.warning-panel span{display:block;color:#ffe2d7;font-size:11px;font-weight:900;letter-spacing:3px;margin-top:7px}
+@keyframes warningIn{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
+@keyframes warningPulse{to{filter:brightness(1.7);transform:scale(1.035)}}
+.boss-entry{animation:bossEntry .75s cubic-bezier(.2,.8,.2,1)}
+@keyframes bossEntry{0%{transform:translateY(-65px) scale(.5);opacity:0;filter:brightness(3)}65%{transform:translateY(7px) scale(1.08);opacity:1}100%{transform:translateY(0) scale(1);filter:brightness(1)}}
+.fighter.enemy.boss-fighter{width:48%;max-width:190px;background:radial-gradient(ellipse at 50% 60%,#9e214044,transparent 70%);filter:drop-shadow(0 0 10px #ed315a66)}
+.fighter.enemy.boss-fighter canvas{height:150px}
+.fighter.enemy.boss-fighter .name{color:#ff9aa7;font-size:12px;letter-spacing:.5px}
+.battle-status{background:linear-gradient(90deg,#351623,#211321)}
+.card-hand{background:linear-gradient(#1b101b,#100b14);padding:12px 9px}
+.battle-card{min-height:116px;box-shadow:0 4px 0 #09060d,0 0 12px #0005;transition:transform .12s,border-color .12s}
+.battle-card:active{transform:translateY(3px)}
+.battle-card.skill-card{box-shadow:0 4px 0 #100a15,0 0 12px #b46bdf22}
+.battle-actions{border-top:1px solid #513044}
+@media(max-width:380px){.fighter canvas{height:88px}.fighter.enemy canvas{height:92px}.fighter.enemy.boss-fighter canvas{height:125px}.battle-card{min-height:105px}.battle-card .card-icon{font-size:20px}}
+
+.team-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{min-height:110px;border:1px dashed #87546a;border-radius:10px;background:#1b111c;text-align:center;padding:8px}
+.slot canvas{width:70px;height:65px;image-rendering:pixelated}
+.slot strong{display:block;font-size:11px}
+.region{border:1px solid #604052;border-radius:12px;padding:13px;background:linear-gradient(110deg,#321b2a,#1a111d);margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.region strong{font-family:Georgia,serif}
+.toast{position:fixed;z-index:50;bottom:86px;left:50%;transform:translateX(-50%);background:#f0d39b;color:#24131b;padding:10px 16px;border-radius:9px;font-size:12px;font-weight:900;display:none;max-width:90%;text-align:center}
+.modal{position:fixed;inset:0;z-index:40;background:#08050bdc;display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:min(420px,100%);background:#211521;border:1px solid #956078;border-radius:15px;padding:18px;text-align:center}
+.summon-glow{font-size:64px;filter:drop-shadow(0 0 18px #d74b63);margin:15px}
+.footer{text-align:center;color:#765d6c;font-size:10px;padding:25px 0 10px}
+@media(min-width:600px){.grid2{grid-template-columns:repeat(3,1fr)}.portrait{height:145px}.arena{height:450px}.fighter canvas{height:145px}.battle-card{min-height:120px}}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="brand">PIXEL <span>LEGENDS</span></div>
+<div class="resources">
+<div class="resource">🪙 <b id="gold">600</b></div>
+<div class="resource">💎 <b id="gems">80</b></div>
+<div class="resource">🎟️ <b id="tickets">3</b></div>
+</div>
+</header>
+
+<main class="wrap">
+<section id="home" class="screen active">
+<div class="hero-banner">
+<div class="eyebrow">THE KINGDOM IS FALLING</div>
+<h1>RISE OF<br>THE HEROES</h1>
+<p>Gather your champions. Reclaim the shattered realm.</p>
+<button class="primary" onclick="startCampaign()">ENTER CAMPAIGN →</button>
+</div>
+<div class="section-title"><h2>Kingdom</h2><span class="muted">Commander · Lv. 1</span></div>
+<div class="grid2">
+<div class="tile" onclick="show('heroes')"><div class="tile-icon">⚔️</div><strong>Hero Collection</strong><small id="ownedCount">3 / 16 recruited</small></div>
+<div class="tile" onclick="show('summon')"><div class="tile-icon">🔮</div><strong>Summoning Gate</strong><small>Call a new legend</small></div>
+<div class="tile" onclick="show('team')"><div class="tile-icon">🛡️</div><strong>War Council</strong><small>Build your squad of 3</small></div>
+<div class="tile" onclick="show('campaign')"><div class="tile-icon">🏰</div><strong>Campaign Map</strong><small>Six regions await</small></div>
+</div>
+<div class="section-title"><h2>Daily Supply</h2><span class="muted">A gift for the commander</span></div>
+<div class="daily"><div>🎁 <strong>Kingdom Rations</strong><span>Claim 150 coins once per day</span></div><button class="gold small" id="dailyBtn" onclick="claimDaily()">CLAIM</button></div>
+<div class="section-title"><h2>Recent Chronicle</h2></div>
+<div class="tile"><strong>Chapter I · The Crimson Outskirts</strong><small>Darkness spreads beyond the old walls. Your first victory begins here.</small></div>
+<div class="footer">PIXEL LEGENDS · EVERY LEGEND BEGINS IN DARKNESS</div>
+</section>
+
+<section id="heroes" class="screen">
+<div class="section-title"><h2>Hero Collection</h2><span class="muted" id="collectionCount">3 / 16</span></div>
+<p class="muted">Recruit heroes, inspect their strengths and prepare your formation.</p>
+<div id="heroGrid" class="grid2"></div><div id="heroDetail"></div>
+</section>
+
+<section id="summon" class="screen">
+<div class="hero-banner"><div class="eyebrow">ANCIENT MAGIC AWAKENS</div><h1>THE SUMMONING<br>GATE</h1><p>Call a champion from beyond the veil.</p></div>
+<div class="detail" style="text-align:center">
+<div class="summon-glow">🔮</div><h2 style="font-family:Georgia,serif">Crimson Invocation</h2>
+<p class="muted">Every summon brings a new chance. Duplicate heroes become training essence.</p>
+<div class="stats"><div class="stat"><b>70%</b><small>Common / Rare</small></div><div class="stat"><b>25%</b><small>Epic</small></div><div class="stat"><b>5%</b><small>Legendary / Mythic</small></div></div>
+<button class="primary" onclick="summon(false)">SUMMON ×1 · 🎟️ 1</button>
+<button class="gold" onclick="summon(true)">SUMMON ×10 · 💎 70</button>
+<p class="muted">Tickets: <b id="summonTickets">3</b> · Gems: <b id="summonGems">80</b></p>
+</div>
+<div class="section-title"><h2>Known legends</h2></div><div class="grid2" id="summonList"></div>
+</section>
+
+<section id="team" class="screen">
+<div class="section-title"><h2>War Council</h2><span class="muted">3 battle slots</span></div>
+<p class="muted">Tap an owned hero below to add them. Tap a filled slot to remove.</p>
+<div class="team-row" id="teamSlots"></div>
+<div class="section-title"><h2>Available champions</h2></div>
+<div class="grid2" id="teamChoices"></div>
+<button class="primary" style="width:100%;margin-top:14px" onclick="show('campaign')">READY FOR BATTLE →</button>
+</section>
+
+<section id="campaign" class="screen">
+<div class="section-title"><h2>Kingdom Campaign</h2><span class="muted">Chapter I</span></div>
+<div class="hero-banner" style="min-height:120px"><div class="eyebrow">THE FIRST FRONTIER</div><h1 style="font-size:24px">CRIMSON OUTSKIRTS</h1><p>Push back the corruption and face the gatekeeper.</p></div>
+<div class="section-title"><h2>Regions</h2><span class="muted">Progress: <b id="progress">0 / 6</b></span></div>
+<div id="regions"></div>
+</section>
+
+<section id="battle" class="screen">
+<div class="battlebox">
+<div class="battle-head">
+<div><b id="battleTitle">Battle 1 · Outskirts</b><div class="muted" id="battleSub">Your turn</div><span class="wave-meta" id="waveMeta">STAGE 1 · WAVE 1 / 5</span></div>
+<div style="display:flex;gap:6px;align-items:center"><button class="small ghost" id="soundToggle" onclick="toggleBattleSound()">🔊</button><button class="small ghost" onclick="leaveBattle()">RETREAT</button></div>
+</div>
+<div class="arena">
+<div class="combatants">
+<div class="battle-side enemy-side" id="enemyFighters"></div>
+<div class="battle-side ally-side" id="allyFighters"></div>
+</div>
+<div class="arena-warning" id="bossWarning"><div class="warning-panel"><strong>⚠ BOSS APPROACHING ⚠</strong><span>THE GATE IS BREAKING · PREPARE YOURSELF</span></div></div>
+</div>
+<div class="battle-status"><div><b id="roundLabel">ROUND 1</b> · <span id="turnLabel">Choose a card</span></div><div class="energy-pips" id="energyPips"></div></div>
+<div class="battle-log" id="battleLog">Play a card, then choose your target.</div>
+<div class="card-hand" id="battleActions"></div>
+<div class="battle-actions">
+<button class="ghost" onclick="drawTacticalCard()">↻ DISCARD & DRAW · 1 ENERGY</button>
+<button class="primary" onclick="endPlayerTurn()">END TURN →</button>
+</div>
+</div>
+<div class="section-title"><h2>Battle Orders</h2><span class="muted">TACTICAL COMBAT</span></div>
+<div class="detail"><p class="muted">Play cards using energy. Strike cards damage enemies, guard cards protect your team, and each hero has a unique ultimate. Watch enemy intentions before ending your turn.</p></div>
+</section>
+
+<section id="profile" class="screen">
+<div class="section-title"><h2>Commander Profile</h2></div>
+<div class="detail"><div class="eyebrow">COMMANDER</div><h2>Warden of the Crimson Realm</h2><p class="muted">Your journey is just beginning.</p>
+<div class="stats"><div class="stat"><b id="profileWins">0</b><small>Victories</small></div><div class="stat"><b id="profileHeroes">3</b><small>Heroes</small></div><div class="stat"><b>1</b><small>Level</small></div></div>
+<button class="ghost" onclick="resetGame()">RESET SAVE</button>
+</div>
+</section>
+</main>
+
+<nav class="nav">
+<button class="active" data-screen="home" onclick="show('home')"><b>⌂</b>Kingdom</button>
+<button data-screen="heroes" onclick="show('heroes')"><b>♟</b>Heroes</button>
+<button data-screen="summon" onclick="show('summon')"><b>✧</b>Summon</button>
+<button data-screen="team" onclick="show('team')"><b>⚔</b>Team</button>
+<button data-screen="campaign" onclick="show('campaign')"><b>▤</b>Campaign</button>
+</nav>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="modal-box" id="modalBox"></div></div>
+
+<script>
+const roster=[
+{id:'iron',name:'Iron Knight',role:'Tank',rarity:'Common',emoji:'🛡️',hp:170,atk:20,def:15,skill:'Shield Bash',desc:'A steadfast guardian who protects the weak.',color:'#a7a8ad'},
+{id:'ember',name:'Ember Mage',role:'Mage',rarity:'Common',emoji:'🔥',hp:95,atk:34,def:5,skill:'Cinder Burst',desc:'A young mage with a fierce flame.',color:'#ed754a'},
+{id:'night',name:'Night Assassin',role:'Assassin',rarity:'Common',emoji:'🗡️',hp:110,atk:30,def:7,skill:'Shadow Cut',desc:'A silent blade from the forgotten alleys.',color:'#8d77bd'},
+{id:'frost',name:'Frost Wraith',role:'Control',rarity:'Epic',emoji:'❄️',hp:125,atk:29,def:9,skill:'Frozen Grasp',desc:'An ancient spirit that chills the battlefield.',color:'#78c9e8'},
+{id:'ranger',name:'Ranger',role:'Ranged',rarity:'Epic',emoji:'🏹',hp:115,atk:32,def:8,skill:'Piercing Volley',desc:'A sharp-eyed scout of the wild frontier.',color:'#91b66a'},
+{id:'dread',name:'Dread Lord',role:'Warrior',rarity:'Epic',emoji:'👑',hp:145,atk:31,def:12,skill:'Dread Cleave',desc:'A fallen noble who commands fear.',color:'#a65b83'},
+{id:'brute',name:'Demon Brute',role:'Tank',rarity:'Epic',emoji:'👹',hp:205,atk:24,def:17,skill:'Ruin Slam',desc:'A hulking demon forged in the deep.',color:'#bb554d'},
+{id:'storm',name:'Storm Archer',role:'Ranged',rarity:'Epic',emoji:'⚡',hp:108,atk:37,def:6,skill:'Thunder Shot',desc:'An archer whose arrows carry the storm.',color:'#7c9ee9'},
+{id:'paladin',name:'Sunfall Paladin',role:'Tank',rarity:'Legendary',emoji:'☀️',hp:220,atk:32,def:19,skill:'Solar Aegis',desc:'A radiant knight sworn to the last dawn.',color:'#e8c16b'},
+{id:'vampire',name:'Vampire Queen',role:'Damage',rarity:'Legendary',emoji:'🦇',hp:145,atk:48,def:9,skill:'Crimson Kiss',desc:'A queen who turns the tide with every strike.',color:'#d64d75'},
+{id:'samurai',name:'Shadow Samurai',role:'Assassin',rarity:'Epic',emoji:'🥷',hp:120,atk:39,def:7,skill:'Moon Draw',desc:'A wandering duelist from the mist.',color:'#b6a0c9'},
+{id:'hammer',name:'Doom Hammer',role:'Warrior',rarity:'Epic',emoji:'🔨',hp:165,atk:35,def:13,skill:'Cataclysm',desc:'A war smith who breaks enemy lines.',color:'#b78b70'},
+{id:'warden',name:'Celestial Warden',role:'Support',rarity:'Legendary',emoji:'✨',hp:155,atk:24,def:14,skill:'Starlight Mend',desc:'A guardian guided by the old stars.',color:'#d4b6ef'},
+{id:'plague',name:'Plague Doctor',role:'Poison',rarity:'Epic',emoji:'☠️',hp:130,atk:28,def:10,skill:'Virulent Flask',desc:'A mysterious healer with forbidden remedies.',color:'#a4ad77'},
+{id:'alpha',name:'Feral Alpha',role:'Warrior',rarity:'Epic',emoji:'🐺',hp:150,atk:36,def:10,skill:'Pack Frenzy',desc:'The untamed leader of the moonlit hunt.',color:'#bd8c63'},
+{id:'chrono',name:'Chrono Titan',role:'Mythic',rarity:'Mythic',emoji:'⏳',hp:240,atk:51,def:18,skill:'Rift Collapse',desc:'A titan who bends the final moments.',color:'#ee5c83'}
+];
+
+const regions=['Ashen Kingdom','Bloodmoon Forest','Frozen Abyss','Cursed Cathedral',"Dragon's Dominion",'Shadow Realm'];
+const enemyNames=['Corrupted Squire','Bloodfang Hound','Ashen Cultist','Ruin Knight','Crimson Gatekeeper'];
+const waveEnemies=[
+ [{name:'Corrupted Squire',kind:'squire',hp:74,atk:15},{name:'Grave Rat',kind:'rat',hp:58,atk:13},{name:'Bloodfang Hound',kind:'hound',hp:68,atk:17}],
+ [{name:'Bloodfang Hound',kind:'hound',hp:82,atk:19},{name:'Ashen Cultist',kind:'cultist',hp:76,atk:18},{name:'Crypt Archer',kind:'archer',hp:70,atk:20}],
+ [{name:'Ashen Cultist',kind:'cultist',hp:94,atk:22},{name:'Bone Reaper',kind:'reaper',hp:105,atk:24},{name:'Crypt Archer',kind:'archer',hp:82,atk:22}],
+ [{name:'Ruin Knight',kind:'knight',hp:135,atk:25},{name:'Plague Brute',kind:'brute',hp:155,atk:27},{name:'Bloodfang Hound',kind:'hound',hp:100,atk:23}]
+];
+const bossRoster=[
+ {name:'CRIMSON GATEKEEPER',kind:'gatekeeper',hp:310,atk:29},
+ {name:'BLOODMOON MATRIARCH',kind:'matriarch',hp:365,atk:32},
+ {name:'FROSTBOUND HORROR',kind:'frostboss',hp:420,atk:35},
+ {name:'CATHEDRAL ABOMINATION',kind:'cathedral',hp:475,atk:38},
+ {name:'THE RIFT SOVEREIGN',kind:'rift',hp:540,atk:42},
+ {name:'SHADOW EMPEROR',kind:'emperor',hp:620,atk:46}
+];
+let battleSound=true,audioCtx=null;
+function playBattleSound(type){
+ if(!battleSound)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audioCtx=audioCtx||new AC();if(audioCtx.state==='suspended')audioCtx.resume();
+  const now=audioCtx.currentTime,osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  const presets={hit:[105,48,.13,'sawtooth'],skill:[190,55,.28,'triangle'],warning:[520,180,.55,'square'],boss:[75,38,.8,'sawtooth'],win:[440,880,.35,'triangle'],enemy:[130,70,.18,'square']};
+  const q=presets[type]||presets.hit;osc.type=q[3];osc.frequency.setValueAtTime(q[0],now);osc.frequency.exponentialRampToValueAtTime(Math.max(25,q[1]),now+q[2]);
+  gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(type==='warning'||type==='boss'?.16:.09,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+q[2]);
+  osc.connect(gain);gain.connect(audioCtx.destination);osc.start(now);osc.stop(now+q[2]+.02);
+ }catch(e){}
+}
+function toggleBattleSound(){battleSound=!battleSound;let b=document.getElementById('soundToggle');if(b)b.textContent=battleSound?'🔊':'🔇';if(battleSound)playBattleSound('skill')}
+
+function fresh(){return {gold:600,gems:80,tickets:3,owned:['iron','ember','night'],team:['iron','ember','night'],wins:0,stage:0,arenaStage:1,daily:'',levels:{}}}
+function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem('pixelLegendsSave')||'{}'))}catch(e){return fresh()}}
+let state=load();
+let battle=loadBattle();
+let selectedHero=null;
+
+function save(){
+ try{localStorage.setItem('pixelLegendsSave',JSON.stringify(state));}catch(e){console.warn('Could not save kingdom progress:',e)}
+ updateTop();
+}
+function loadBattle(){
+ try{
+  const raw=localStorage.getItem('pixelLegendsBattle');
+  if(!raw)return null;
+  const data=JSON.parse(raw);
+  if(!data||!Array.isArray(data.allies)||!Array.isArray(data.enemies)||!Array.isArray(data.hand))return null;
+  if(!Number.isFinite(data.stage)||!Number.isFinite(data.wave))return null;
+  return data;
+ }catch(e){return null}
+}
+function saveBattle(){
+ try{
+  if(battle)localStorage.setItem('pixelLegendsBattle',JSON.stringify(battle));
+  else localStorage.removeItem('pixelLegendsBattle');
+ }catch(e){console.warn('Could not save battle progress:',e)}
+}
+// Save both the kingdom and the exact in-progress battle. This uses the same
+// browser storage keys as the existing game, so current player saves are kept.
+function persistAll(){
+ save();
+ saveBattle();
+}
+function updateTop(){
+['gold','gems','tickets'].forEach(k=>document.getElementById(k).textContent=state[k]);
+document.getElementById('ownedCount').textContent=state.owned.length+' / 16 recruited';
+document.getElementById('collectionCount').textContent=state.owned.length+' / 16';
+document.getElementById('summonTickets').textContent=state.tickets;
+document.getElementById('summonGems').textContent=state.gems;
+document.getElementById('profileWins').textContent=state.wins;
+document.getElementById('profileHeroes').textContent=state.owned.length;
+document.getElementById('progress').textContent=state.stage+' / 6';
+}
+function show(id){
+document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.screen===id));
+if(id==='heroes')renderHeroes();
+if(id==='summon')renderSummon();
+if(id==='team')renderTeam();
+if(id==='campaign')renderRegions();
+if(id==='home'||id==='profile')updateTop();
+}
+function toast(t){
+let e=document.getElementById('toast');
+e.textContent=t;e.style.display='block';
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>e.style.display='none',2100);
+}
+function hero(id){return roster.find(h=>h.id===id)}
+function rarityClass(r){return r.toLowerCase()}
+
+function drawSprite(canvas,h){
+if(!canvas||!h)return;
+let c=canvas.getContext('2d');
+canvas.width=120;canvas.height=140;
+c.imageSmoothingEnabled=false;c.clearRect(0,0,120,140);
+let px=(x,y,w,ht,col)=>{c.fillStyle=col;c.fillRect(x,y,w,ht)};
+c.fillStyle='#08060b55';c.beginPath();c.ellipse(60,128,28,6,0,0,Math.PI*2);c.fill();
+let dark='#17101d',mid=h.color,light='#f4d7c4';
+px(37,70,46,48,dark);px(42,75,14,39,mid);px(65,75,13,39,mid);
+px(39,111,17,12,'#171019');px(64,111,17,12,'#171019');
+px(34,47,52,38,mid);px(28,51,12,19,dark);px(80,51,12,19,dark);
+px(42,43,36,9,light);
+px(42,17,36,31,'#d6a98d');px(37,12,46,13,dark);
+px(39,23,7,18,dark);px(74,23,7,18,dark);
+px(47,30,6,4,'#f7e4cb');px(66,30,6,4,'#f7e4cb');
+px(53,39,14,3,'#6d3440');
+px(91,37,5,67,'#b8b1a7');px(87,29,13,10,'#e8c77d');px(88,100,11,5,dark);
+px(48,55,9,5,light);px(65,55,9,5,light);
+px(55,68,10,7,dark);px(50,84,7,5,light);px(66,88,7,5,light);
+if(h.rarity==='Legendary'||h.rarity==='Mythic'){px(51,5,18,5,'#e9c16e');px(56,0,8,12,'#e9c16e')}
+}
+
+function drawEnemy(canvas,e){
+ if(!canvas||!e)return;let c=canvas.getContext('2d');canvas.width=120;canvas.height=150;c.imageSmoothingEnabled=false;c.clearRect(0,0,120,150);
+ let px=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+ c.fillStyle='#08060b99';c.beginPath();c.ellipse(60,138,e.boss?42:30,7,0,0,Math.PI*2);c.fill();
+ const palettes={squire:['#743247','#ad6570','#29121d'],rat:['#596044','#9a9c69','#25251d'],hound:['#75352f','#c16a53','#2c1017'],cultist:['#49316d','#a28ac1','#1d1428'],archer:['#385b4d','#83b68b','#17251f'],reaper:['#343044','#9c91b4','#15121e'],knight:['#55505f','#b4a7b1','#211923'],brute:['#783a38','#c56d5e','#2a1017'],gatekeeper:['#9b2549','#e1a64c','#24101a'],matriarch:['#5d183e','#ff789e','#1d0b1b'],frostboss:['#28617c','#a9efff','#102536'],cathedral:['#66513a','#e5c77b','#281b19'],rift:['#482080','#c18cff','#170c2b'],emperor:['#771d37','#ffd16a','#200914']};
+ let pal=palettes[e.kind]||palettes.squire,body=pal[0],armor=pal[1],dark=pal[2],boss=!!e.boss;
+ let scale=boss?1.18:1;
+ // Legs and torso silhouettes vary by enemy family.
+ px(35,78,50,48,dark);px(39,83,17,43,body);px(65,83,17,43,body);
+ px(31,54,58,39,body);px(23,58,17,24,armor);px(80,58,17,24,armor);
+ if(['hound','rat'].includes(e.kind)){px(35,38,50,30,body);px(32,27,14,22,dark);px(75,27,14,22,dark);px(42,47,9,6,'#ffcf6d');px(68,47,9,6,'#ffcf6d');}
+ else if(e.kind==='archer'){px(38,19,44,42,body);px(31,9,58,12,dark);px(45,33,8,5,'#ffe39b');px(68,33,8,5,'#ffe39b');px(91,34,5,77,armor);}
+ else if(e.kind==='reaper'){px(39,18,42,45,dark);px(31,12,58,9,armor);px(43,35,10,5,'#ff6b83');px(67,35,10,5,'#ff6b83');px(90,30,8,65,armor);}
+ else{px(39,17,43,39,boss?dark:body);px(34,11,54,15,dark);px(37,24,8,19,dark);px(76,24,8,19,dark);px(43,34,11,5,boss?'#fff0a1':'#ffcf6d');px(67,34,11,5,boss?'#fff0a1':'#ffcf6d');}
+ px(54,47,13,4,'#160b12');px(48,65,9,5,armor);px(65,65,9,5,armor);
+ if(e.kind==='hound'){px(44,17,10,18,armor);px(68,17,10,18,armor)}
+ if(e.kind==='knight'||e.kind==='squire'){px(33,8,54,13,armor);px(25,14,13,22,dark)}
+ if(boss){
+  // Each boss gets a distinct crown / horn / halo silhouette and color.
+  if(e.kind==='frostboss'){px(27,0,12,25,'#a9efff');px(81,0,12,25,'#a9efff');px(48,2,24,12,'#d9fbff')}
+  else if(e.kind==='matriarch'){px(29,4,12,28,armor);px(79,4,12,28,armor);px(49,0,22,17,'#ffb4d0')}
+  else if(e.kind==='rift'){px(22,7,18,13,'#c18cff');px(80,7,18,13,'#c18cff');px(48,0,24,17,'#e3c7ff')}
+  else if(e.kind==='emperor'){px(28,4,14,24,armor);px(78,4,14,24,armor);px(46,0,28,13,'#ffe39b')}
+  else{px(27,5,14,24,armor);px(79,5,14,24,armor);px(48,0,24,12,'#ffe0a0')}
+  px(15,48,7,42,armor);px(98,48,7,42,armor);
+ }else{px(90,42,6,66,armor)}
+}
+function portraitMarkup(h){return `<div class="portrait"><canvas data-sprite="${h.id}"></canvas></div>`}
+function paintSprites(root=document){
+root.querySelectorAll('canvas[data-sprite]').forEach(c=>drawSprite(c,hero(c.dataset.sprite)));
+}
+
+function renderHeroes(){
+let grid=document.getElementById('heroGrid');
+grid.innerHTML=roster.map(h=>`<div class="hero-card ${state.owned.includes(h.id)?'':'locked'}" onclick="inspectHero('${h.id}')">${portraitMarkup(h)}<div class="hero-info"><strong>${h.name}</strong><small>${h.role}</small><div class="rarity ${rarityClass(h.rarity)}">${h.rarity}</div></div></div>`).join('');
+paintSprites(grid);
+if(selectedHero)renderHeroDetail(selectedHero);
+}
+function inspectHero(id){selectedHero=id;renderHeroDetail(id)}
+function renderHeroDetail(id){
+let h=hero(id),owned=state.owned.includes(id),lv=state.levels[id]||1;
+document.getElementById('heroDetail').innerHTML=`<div class="detail"><div class="detail-head">${portraitMarkup(h)}<div><div class="rarity ${rarityClass(h.rarity)}">${h.rarity} · ${h.role}</div><h2 style="font-family:Georgia,serif;margin:5px 0">${h.name}</h2><p class="muted">${h.desc}</p>${owned?`<span class="tag">RECRUITED · LV ${lv}</span>`:'<span class="tag">NOT RECRUITED</span>'}</div></div><div class="stats"><div class="stat"><b>${h.hp+(lv-1)*12}</b><small>Health</small></div><div class="stat"><b>${h.atk+(lv-1)*3}</b><small>Attack</small></div><div class="stat"><b>${h.def+(lv-1)*2}</b><small>Defense</small></div></div><p><b>✦ ${h.skill}</b></p><p class="muted">${skillDescription(h)}</p>${owned?`<button class="gold" onclick="upgradeHero('${id}')">UPGRADE · ${100*lv} 🪙</button> <button class="ghost" onclick="addToTeam('${id}')">ADD TO TEAM</button>`:`<p class="muted">Find this hero in the Summoning Gate.</p>`}</div>`;
+paintSprites(document.getElementById('heroDetail'));
+}
+function skillDescription(h){
+if(h.role==='Support')return'Heals the most wounded ally and strengthens the team.';
+if(h.role==='Tank')return'Deals heavy impact damage and gains extra protection.';
+if(h.role==='Control')return'Damages the target and weakens its next action.';
+return'Deals powerful role-based damage to a chosen enemy.';
+}
+function upgradeHero(id){
+let lv=state.levels[id]||1,cost=100*lv;
+if(state.gold<cost)return toast('Not enough coins.');
+state.gold-=cost;state.levels[id]=lv+1;save();renderHeroDetail(id);
+toast(hero(id).name+' upgraded to Lv. '+(lv+1));
+}
+function renderSummon(){
+document.getElementById('summonList').innerHTML=roster.filter(h=>!state.owned.includes(h.id)).slice(0,6).map(h=>`<div class="tile"><span class="rarity ${rarityClass(h.rarity)}">${h.rarity}</span><strong>${h.emoji} ${h.name}</strong><small>${h.role}</small></div>`).join('')||'<p class="muted">All heroes recruited!</p>';
+}
+function summon(ten){
+let count=ten?10:1;
+if(ten){if(state.gems<70)return toast('Not enough gems.');state.gems-=70}
+else{if(state.tickets<1)return toast('No summon tickets.');state.tickets--}
+let pulls=[];
+for(let i=0;i<count;i++){
+let r=Math.random()*100;
+let pool=r<5?roster.filter(h=>['Legendary','Mythic'].includes(h.rarity)):r<30?roster.filter(h=>h.rarity==='Epic'):roster.filter(h=>['Common','Epic'].includes(h.rarity));
+let h=pool[Math.floor(Math.random()*pool.length)];
+pulls.push(h);
+if(!state.owned.includes(h.id))state.owned.push(h.id);else state.gold+=80;
+}
+save();
+let names=pulls.map(h=>`<div class="rarity ${rarityClass(h.rarity)}">${h.rarity}</div><b>${h.emoji} ${h.name}</b>`).join('<hr style="border-color:#513044">');
+document.getElementById('modalBox').innerHTML=`<div class="eyebrow">THE GATE HAS ANSWERED</div><h2>${count===1?'A NEW FATE':'TEN INVOCATIONS'}</h2><div style="max-height:50vh;overflow:auto">${names}</div><p class="muted">New recruits join your collection. Duplicates grant 80 coins.</p><button class="primary" onclick="closeModal();renderSummon()">CONTINUE</button>`;
+document.getElementById('modal').classList.add('show');renderSummon();
+}
+function closeModal(){document.getElementById('modal').classList.remove('show')}
+
+function renderTeam(){
+let slots=document.getElementById('teamSlots');
+slots.innerHTML=[0,1,2].map(i=>{
+let h=hero(state.team[i]);
+return `<div class="slot" onclick="removeTeam(${i})">${h?portraitMarkup(h)+`<strong>${h.name}</strong><small class="muted">Tap to remove</small>`:'<div style="font-size:35px;padding:15px">＋</div><small class="muted">Empty slot</small>'}</div>`;
+}).join('');
+paintSprites(slots);
+document.getElementById('teamChoices').innerHTML=state.owned.map(id=>{
+let h=hero(id);
+return `<div class="hero-card" onclick="addToTeam('${id}')">${portraitMarkup(h)}<div class="hero-info"><strong>${h.name}</strong><small>${h.role}</small></div></div>`;
+}).join('');
+paintSprites(document.getElementById('teamChoices'));
+}
+function addToTeam(id){
+if(!state.owned.includes(id))return;
+if(state.team.includes(id))return toast('Already in your team.');
+let i=state.team.findIndex(x=>!x);
+if(i<0)return toast('Your team is full. Remove someone first.');
+state.team[i]=id;save();renderTeam();toast(hero(id).name+' joined the team');
+}
+function removeTeam(i){
+if(!state.team[i])return;
+state.team[i]=null;save();renderTeam();
+}
+function claimDaily(){
+let day=new Date().toDateString();
+if(state.daily===day)return toast('Daily supply already claimed.');
+state.daily=day;state.gold+=150;save();
+document.getElementById('dailyBtn').disabled=true;
+toast('150 coins added to your treasury!');
+}
+function renderRegions(){
+document.getElementById('regions').innerHTML=regions.map((r,i)=>`<div class="region"><div><div class="eyebrow">REGION ${i+1}</div><strong>${r}</strong><div class="muted">${i<state.stage?'Conquered':i===state.stage?'Available':'Locked'}</div></div><button class="${i===state.stage?'primary':'small'}" ${i>state.stage?'disabled':''} onclick="beginBattle(${i})">${i<state.stage?'CLEARED':i===state.stage?'ENTER':'LOCKED'}</button></div>`).join('');
+}
+function startCampaign(){
+show('campaign');
+if(state.team.filter(Boolean).length<1){toast('Choose at least one hero first.');show('team')}
+}
+
+function makeWaveEnemies(stage,wave,region){
+ let scale=1+(stage-1)*.24+region*.07;
+ if(wave===5){let b=bossRoster[(stage-1)%bossRoster.length];let hp=Math.round(b.hp*scale);return [{...b,hp,max:hp,atk:Math.round(b.atk*scale),def:10+Math.floor(stage/2),alive:true,boss:true,intent:'Devastating strike'}]}
+ let pool=waveEnemies[wave-1],count=wave===4?3:2+(stage%2);
+ return Array.from({length:count},(_,i)=>{let base=pool[(i+(stage-1))%pool.length],hp=Math.round(base.hp*scale);return {...base,hp,max:hp,atk:Math.round(base.atk*scale),def:4+Math.floor(stage/3),alive:true,boss:false,intent:Math.random()<.25?'Heavy strike':'Attack'}});
+}
+function beginBattle(region){
+ if(state.team.filter(Boolean).length===0)return toast('Choose your heroes first.');
+ let allies=state.team.filter(Boolean).map(id=>{
+  let h=hero(id),lv=state.levels[id]||1;
+  return {id,name:h.name,hp:h.hp+(lv-1)*12,max:h.hp+(lv-1)*12,atk:h.atk+(lv-1)*3,def:h.def+(lv-1)*2,energy:0,skill:h.skill,role:h.role,alive:true,guard:0};
+ });
+ let stage=Math.max(1,state.arenaStage||1),wave=1;
+ battle={region,stage,wave,allies,enemies:makeWaveEnemies(stage,wave,region),selected:0,target:0,turn:'player',boss:false,round:1,energy:3,maxEnergy:5,hand:[],waitingTarget:null};
+ drawHand();show('battle');renderBattle();if(battle.boss)bossEntrance();else logBattle('WAVE 1: Enemies approach. Choose your cards and prepare!');
+}
+function bossEntrance(){
+ let warning=document.getElementById('bossWarning');if(!warning)return;
+ warning.classList.add('show');playBattleSound('warning');
+ try{if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance('Warning. Boss approaching.');u.rate=.82;u.pitch=.55;u.volume=.8;window.speechSynthesis.cancel();window.speechSynthesis.speak(u)}}catch(e){}
+ setTimeout(()=>{warning.classList.remove('show');if(!battle)return;playBattleSound('boss');document.querySelectorAll('#enemyFighters .fighter').forEach(el=>el.classList.add('boss-entry'));logBattle('☠ '+battle.enemies[0].name+' has entered the arena!')},1900);
+}
+function logBattle(t){document.getElementById('battleLog').textContent=t}
+
+function drawHand(){
+if(!battle)return;
+let pool=[
+{type:'strike',name:'Quick Strike',icon:'⚔️',cost:1,desc:'Deal 1× attack damage',target:true},
+{type:'strike',name:'Heavy Blow',icon:'🪓',cost:2,desc:'Deal 1.8× attack damage',target:true},
+{type:'guard',name:'Iron Guard',icon:'🛡️',cost:1,desc:'Reduce next hits',target:false},
+{type:'teamguard',name:'Rally',icon:'✚',cost:2,desc:'Heal allies slightly',target:false}
+];
+battle.allies.filter(a=>a.alive).forEach(a=>{
+pool.push({type:'skill',name:a.skill,icon:hero(a.id).emoji,cost:2,desc:skillDescription(hero(a.id)),target:a.role!=='Support',heroId:a.id});
+});
+battle.hand=[];
+while(battle.hand.length<4){
+let c=pool[Math.floor(Math.random()*pool.length)];
+battle.hand.push({...c,key:Math.random().toString(36).slice(2)});
+}
+}
+
+function renderBattle(){
+if(!battle)return;
+saveBattle();
+document.getElementById('battleTitle').textContent=(battle.boss?'☠ BOSS · ':'⚔ ')+regions[battle.region];
+document.getElementById('waveMeta').textContent='ENDLESS STAGE '+battle.stage+' · WAVE '+battle.wave+' / 5'+(battle.boss?' · BOSS':'');
+document.querySelector('#battle .arena')?.classList.toggle('arena-boss-glow',battle.boss);
+document.getElementById('battleSub').textContent=battle.turn==='player'?'Your turn':'Enemy turn';
+document.getElementById('roundLabel').textContent='ROUND '+battle.round;
+document.getElementById('turnLabel').textContent=battle.energy+'/'+battle.maxEnergy+' ENERGY';
+document.getElementById('energyPips').innerHTML=Array.from({length:battle.maxEnergy},(_,i)=>`<i class="${i<battle.energy?'full':''}"></i>`).join('');
+
+document.getElementById('allyFighters').innerHTML=battle.allies.map((a,i)=>`<div class="fighter ${a.alive?'':'dead'} ${battle.selected===i?'target':''}" onclick="selectAlly(${i})"><canvas data-sprite="${a.id}"></canvas><div class="name">${a.name}</div><div class="hp"><i style="width:${Math.max(0,a.hp/a.max*100)}%"></i></div><small>${Math.max(0,a.hp)}/${a.max}</small>${a.guard?`<div class="intent">🛡 ${a.guard} guard</div>`:''}</div>`).join('');
+
+document.getElementById('enemyFighters').innerHTML=battle.enemies.map((e,i)=>`<div class="fighter enemy ${e.boss?'boss-fighter ':''}${e.alive?'':'dead'} ${battle.target===i?'target':''}" onclick="selectTarget(${i})"><canvas data-enemy="1"></canvas><div class="name">${e.name}</div><div class="hp"><i style="width:${Math.max(0,e.hp/e.max*100)}%"></i></div><small>${Math.max(0,e.hp)}/${e.max}</small>${e.alive?`<div class="intent">⚠ ${e.intent}</div>`:''}</div>`).join('');
+
+// FIX: drawEnemy is now defined and renders every enemy.
+document.querySelectorAll('#enemyFighters canvas').forEach((c,i)=>drawEnemy(c,battle.enemies[i]));
+paintSprites(document.getElementById('allyFighters'));
+
+document.getElementById('battleActions').innerHTML=battle.hand.map((c,i)=>`<button class="battle-card ${c.type==='skill'?'skill-card':c.type==='guard'||c.type==='teamguard'?'guard-card':''}" ${battle.turn!=='player'||battle.energy<c.cost?'disabled':''} onclick="playCard(${i})"><span class="card-icon">${c.icon}</span><b>${c.name}</b><small>${c.desc}</small><span class="cost">◆ ${c.cost}</span></button>`).join('');
+}
+
+function selectAlly(i){
+if(!battle||battle.turn!=='player'||!battle.allies[i].alive)return;
+battle.selected=i;renderBattle();
+}
+function selectTarget(i){
+if(!battle||battle.turn!=='player'||!battle.enemies[i].alive)return;
+battle.target=i;
+if(battle.waitingTarget!==null){
+let ci=battle.waitingTarget;battle.waitingTarget=null;resolveCard(ci);
+}else renderBattle();
+}
+function drawTacticalCard(){
+if(!battle||battle.turn!=='player')return;
+if(battle.energy<1)return toast('Need 1 energy to redraw.');
+battle.energy--;drawHand();renderBattle();
+logBattle('You discarded your hand and drew four new cards.');
+}
+function playCard(i){
+if(!battle||battle.turn!=='player')return;
+let c=battle.hand[i];
+if(!c||battle.energy<c.cost)return toast('Not enough energy.');
+if(c.target){
+battle.waitingTarget=i;
+logBattle('Choose an enemy target for '+c.name+'. Tap an enemy in the arena.');
+renderBattle();return;
+}
+resolveCard(i);
+}
+
+function resolveCard(i){
+let c=battle.hand[i];
+if(!c||battle.turn!=='player')return;
+let actor=c.heroId?battle.allies.find(a=>a.id===c.heroId&&a.alive):battle.allies[battle.selected];
+if(!actor||!actor.alive)actor=battle.allies.find(a=>a.alive);
+if(!actor)return;
+
+let target=null;
+if(c.target){
+target=battle.enemies[battle.target];
+if(!target||!target.alive){
+battle.target=battle.enemies.findIndex(e=>e.alive);
+target=battle.enemies[battle.target];
+}
+if(!target)return;
+}
+
+battle.energy-=c.cost;
+battle.hand.splice(i,1);
+
+if(c.type==='strike'){
+playBattleSound('hit');
+let dmg=Math.max(5,Math.round(actor.atk*(c.name==='Heavy Blow'?1.8:1)-target.def+Math.random()*5));
+target.hp-=dmg;
+actor.energy=Math.min(100,actor.energy+25);
+animateFighter('enemyFighters',battle.target,'hit');
+logBattle(actor.name+' uses '+c.name+' for '+dmg+' damage!');
+}
+else if(c.type==='skill'){
+playBattleSound('skill');
+if(actor.role==='Support'){
+let healed=0;
+battle.allies.forEach(a=>{let n=Math.min(a.max-a.hp,45);a.hp+=n;healed+=n});
+logBattle(actor.name+' casts '+c.name+' and restores '+healed+' HP!');
+}
+else if(actor.role==='Tank'){
+let dmg=Math.max(10,actor.atk*2-target.def);
+target.hp-=dmg;actor.guard+=22;
+logBattle(c.name+' smashes '+target.name+' for '+dmg+' and grants guard!');
+animateFighter('enemyFighters',battle.target,'hit');
+}
+else{
+let dmg=Math.max(12,Math.round(actor.atk*2-target.def));
+target.hp-=dmg;
+logBattle(actor.name+' unleashes '+c.name+' for '+dmg+' damage!');
+animateFighter('enemyFighters',battle.target,'hit');
+}
+actor.energy=Math.min(100,actor.energy+20);
+}
+else if(c.type==='guard'){
+actor.guard+=35;
+logBattle(actor.name+' raises Iron Guard. Next incoming damage is reduced.');
+}
+else if(c.type==='teamguard'){
+battle.allies.forEach(a=>{a.hp=Math.min(a.max,a.hp+18);a.guard+=10});
+logBattle('Your team rallies: 18 HP restored and guard gained!');
+}
+
+battle.enemies.forEach(e=>{if(e.hp<=0)e.alive=false});
+if(battle.enemies.every(e=>!e.alive)){winBattle();return}
+renderBattle();
+}
+
+function animateFighter(container,index,cls){
+let el=document.querySelectorAll('#'+container+' .fighter')[index];
+if(el){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+}
+function endPlayerTurn(){
+if(!battle||battle.turn!=='player')return;
+if(battle.waitingTarget!==null){
+battle.waitingTarget=null;logBattle('Target selection cancelled.');renderBattle();return;
+}
+enemyTurn();
+}
+function enemyTurn(){
+if(!battle)return;
+battle.turn='enemy';renderBattle();
+let living=battle.allies.filter(a=>a.alive);
+if(!living.length){
+logBattle('Your party has fallen. Regroup and try again.');
+document.getElementById('battleActions').innerHTML='<button class="primary" onclick="leaveBattle()">RETURN</button>';
+return;
+}
+battle.enemies.filter(e=>e.alive).forEach(e=>{
+playBattleSound('enemy');
+let target=living[Math.floor(Math.random()*living.length)];
+let multiplier=e.intent==='Heavy strike'?1.6:1;
+let raw=Math.max(4,Math.round((e.atk*multiplier)-target.def+Math.random()*5));
+let blocked=Math.min(target.guard,raw);
+let dmg=raw-blocked;
+target.guard-=blocked;
+target.hp=Math.max(0,target.hp-dmg);
+if(target.hp===0)target.alive=false;
+logBattle(e.name+' attacks '+target.name+' for '+dmg+' damage'+(blocked?' ('+blocked+' blocked)':'')+'.');
+});
+if(!battle.allies.some(a=>a.alive)){
+renderBattle();
+document.getElementById('battleActions').innerHTML='<button class="primary" onclick="leaveBattle()">RETURN</button>';
+return;
+}
+battle.round++;
+battle.turn='player';
+battle.energy=Math.min(battle.maxEnergy,battle.energy+3);
+battle.allies.forEach(a=>{a.guard=Math.floor(a.guard*.35)});
+battle.enemies.forEach(e=>{if(e.alive)e.intent=Math.random()<.3?'Heavy strike':'Attack'});
+drawHand();renderBattle();
+logBattle('Round '+battle.round+': your team is ready. New cards drawn.');
+}
+
+function winBattle(){
+ let boss=battle.boss;
+ if(!battle.result){
+  state.wins++;state.gold+=boss?250:100;state.gems+=boss?20:5;
+  if(boss){state.stage=Math.max(state.stage,battle.region+1);state.tickets+=1;state.arenaStage=Math.max(state.arenaStage||1,battle.stage+1)}
+  battle.result=true;save();saveBattle();playBattleSound('win');
+ }
+ let reward=boss?'250 coins · 20 gems · 1 ticket':'100 coins · 5 gems';
+ let nextLabel=boss?'ENTER STAGE '+(battle.stage+1):'CONTINUE TO WAVE '+(battle.wave+1);
+ document.getElementById('modalBox').innerHTML=`<div class="summon-glow">${boss?'👑':'⚔️'}</div><div class="eyebrow">${boss?'BOSS DEFEATED':'WAVE CLEARED'}</div><h2>${boss?'STAGE '+battle.stage+' CONQUERED':'WAVE '+battle.wave+' COMPLETE'}</h2><p class="muted">Your champions fight on. The arena never ends.</p><div class="detail">REWARDS<br><b style="color:#f0c779">${reward}</b></div><button class="primary" style="margin-top:14px" onclick="advanceWave()">${nextLabel} →</button><button class="ghost" style="margin:10px 0 0 8px" onclick="closeModal();leaveBattle()">RETURN TO CAMPAIGN</button>`;
+ document.getElementById('modal').classList.add('show');
+}
+function advanceWave(){
+ if(!battle)return;closeModal();
+ if(battle.wave===5){battle.stage++;battle.wave=1;state.arenaStage=Math.max(state.arenaStage||1,battle.stage);save();}
+ else battle.wave++;
+ battle.result=false;
+ battle.boss=battle.wave===5;battle.enemies=makeWaveEnemies(battle.stage,battle.wave,battle.region);
+ battle.target=0;battle.selected=Math.max(0,battle.allies.findIndex(a=>a.alive));battle.turn='player';battle.round=1;battle.energy=3;battle.waitingTarget=null;
+ // Small between-wave recovery keeps long runs possible without replacing card combat.
+ battle.allies.forEach(a=>{if(a.alive){a.hp=Math.min(a.max,a.hp+Math.ceil(a.max*.12));a.guard=0}});
+ drawHand();renderBattle();
+ if(battle.boss)bossEntrance();else logBattle('STAGE '+battle.stage+' · WAVE '+battle.wave+': '+battle.enemies.map(e=>e.name).join(', ')+' approach!');
+}
+function leaveBattle(){battle=null;saveBattle();show('campaign');renderRegions()}
+function resetGame(){
+if(!confirm('Erase your local save and restart?'))return;
+state=fresh();save();selectedHero=null;show('home');toast('New kingdom created.');
+}
+
+updateTop();
+renderHeroes();
+renderRegions();
+document.getElementById('dailyBtn').disabled=state.daily===new Date().toDateString();
+// Restore an unfinished battle automatically after the player returns.
+if(battle){
+ show('battle');
+ if(battle.result)winBattle();
+ else{renderBattle();logBattle('PROGRESS RESTORED · STAGE '+battle.stage+' · WAVE '+battle.wave+'. Your battle has been saved.');}
+}
+// Automatic local autosave: periodic, when backgrounded, and when closed.
+// Existing save keys are preserved; no kingdom or battle data is reset.
+const autosaveTimer=window.setInterval(persistAll,4000);
+window.addEventListener('pagehide',persistAll);
+window.addEventListener('beforeunload',persistAll);
+document.addEventListener('visibilitychange',()=>{
+ if(document.visibilityState==='hidden')persistAll();
+});
+// Persist the latest battle state after browser lifecycle interruptions too.
+window.addEventListener('freeze',persistAll);
+</script>
+</body>
+</html>
