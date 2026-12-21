@@ -757,5 +757,13 @@ document.addEventListener('visibilitychange',()=>{
 // Persist the latest battle state after browser lifecycle interruptions too.
 window.addEventListener('freeze',persistAll);
 </script>
-</body>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/pixel-legends/sw.js")
+      .then(() => console.log("Pixel Legends offline support ready"))
+      .catch(error => console.error("Service worker error:", error));
+  });
+}
+</script> </body>
 </html>
