@@ -1,0 +1,13 @@
+
+{
+  "id": "/pixel-legends/",
+  "name": "Pixel Legends — Rise of Heroes",
+  "short_name": "Pixel Legends",
+  "description": "Build your team, summon heroes and conquer the Endless Blood Arena.",
+  "start_url": "/pixel-legends/",
+  "scope": "/pixel-legends/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#100912",
+  "theme_color": "#100912"
+}
